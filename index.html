@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awaaz Seva – speak your complaint</title>
+<style>
+  :root{
+    --blue:#0e3a5b; --blue-2:#164e78; --yellow:#f5b800; --paper:#f4f6f7; --card:#ffffff;
+    --ink:#12202b; --muted:#5b6b78; --line:#d5dde2; --red:#b3261e; --green:#1e7b4f;
+    --font: "Noto Sans","Noto Sans Telugu","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#0d1820; --card:#14232e; --ink:#eaf0f4; --muted:#9db0bd; --line:#27404f; --blue:#0a2a42; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--ink);line-height:1.5;min-height:100vh}
+  header{background:var(--blue);color:#fff;border-bottom:6px solid var(--yellow);padding:14px 20px}
+  header h1{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:.2px}
+  header p{margin:2px 0 0;font-size:.9rem;opacity:.85}
+  main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+  .langs{display:flex;gap:8px;margin-bottom:22px}
+  .langs button{flex:1;padding:10px 6px;border:2px solid var(--blue-2);background:transparent;color:var(--ink);
+    font:inherit;font-weight:600;border-radius:6px;cursor:pointer}
+  .langs button[aria-pressed="true"]{background:var(--blue-2);color:#fff}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 22px}
+  #mic{width:132px;height:132px;border-radius:50%;border:0;background:var(--yellow);color:#1a1300;cursor:pointer;
+    display:grid;place-items:center;box-shadow:0 0 0 8px rgba(245,184,0,.25)}
+  #mic svg{width:56px;height:56px}
+  #mic.live{background:var(--red);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 18px rgba(179,38,30,.18)}}
+  @media (prefers-reduced-motion: reduce){#mic.live{animation:none}}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue-2);outline-offset:3px}
+  #hint{margin:0;text-align:center;color:var(--muted);min-height:1.5em}
+  .say{font-size:.9rem;color:var(--muted);text-align:center;margin:0 0 4px}
+  .say q{color:var(--ink);font-weight:600}
+  .typed{display:flex;gap:8px;margin-bottom:22px}
+  .typed input{flex:1;padding:11px 12px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+  .btn{padding:11px 16px;border-radius:6px;border:2px solid var(--blue-2);background:var(--blue-2);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ok{background:var(--green);border-color:var(--green)}
+  .slip{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--blue-2);border-radius:6px;padding:16px 18px;margin-bottom:16px}
+  .slip h2{margin:0 0 10px;font-size:1.05rem}
+  .slip dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0}
+  .slip dt{color:var(--muted);font-size:.9rem}
+  .slip dd{margin:0;font-weight:600}
+  .urg-high{color:var(--red)}
+  .heard{font-style:italic;color:var(--muted);margin:0 0 14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .done{border-left-color:var(--green)}
+  .tid{font-size:2rem;font-weight:800;letter-spacing:1px;margin:4px 0}
+  .note{background:rgba(245,184,0,.18);border:1px solid var(--yellow);padding:8px 12px;border-radius:6px;margin-top:12px;font-size:.95rem}
+  [hidden]{display:none !important}
+  footer{max-width:640px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+  footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>Awaaz Seva · आवाज़ सेवा · ఆవాజ్ సేవ</h1>
+  <p>Speak. We file it with the right department.</p>
+</header>
+
+<main>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-lang="te-IN" aria-pressed="false">తెలుగు</button>
+    <button data-lang="hi-IN" aria-pressed="false">हिन्दी</button>
+    <button data-lang="en-IN" aria-pressed="true">English</button>
+  </div>
+
+  <div class="stage">
+    <button id="mic" aria-label="Tap and speak your complaint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>
+      </svg>
+    </button>
+    <p id="hint" role="status" aria-live="polite">Tap the mic and describe the problem.</p>
+    <p class="say" id="example"></p>
+  </div>
+
+  <form class="typed" id="typed">
+    <input id="typedText" placeholder="Or type here if the mic is not available" aria-label="Type your complaint">
+    <button class="btn ghost" type="submit">Send</button>
+  </form>
+
+  <section id="slip" class="slip" hidden>
+    <h2>Check before filing</h2>
+    <p class="heard" id="heard"></p>
+    <dl>
+      <dt>Problem</dt><dd id="f-cat"></dd>
+      <dt>Department</dt><dd id="f-dept"></dd>
+      <dt>Place</dt><dd id="f-loc"></dd>
+      <dt>Since</dt><dd id="f-dur"></dd>
+      <dt>Urgency</dt><dd id="f-urg"></dd>
+    </dl>
+    <div class="row">
+      <button class="btn ok" id="yes">Yes, file it</button>
+      <button class="btn ghost" id="no">No, speak again</button>
+    </div>
+  </section>
+
+  <section id="result" class="slip done" hidden>
+    <h2>Complaint filed</h2>
+    <div class="tid" id="tid"></div>
+    <div id="rstatus"></div>
+    <div class="note" id="similar" hidden></div>
+    <div class="row">
+      <a class="btn" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <button class="btn ghost" id="check">Check status</button>
+      <button class="btn ghost" id="more">Add detail</button>
+    </div>
+  </section>
+</main>
+
+<footer>Prototype. It prepares a structured complaint and a shareable message; it does not yet connect to official municipal portals. Admin: <a href="/admin">/admin</a></footer>
+
+<script>
+const T = {
+  "en-IN": { hint:"Tap the mic and describe the problem.", listening:"Listening…", example:'Try: “The street light near Madhapur bus stop has not worked for a week.”',
+    confirm:(s)=>`${s} Shall I file this? Say yes or no.`, filed:(id)=>`Done. Your complaint number is ${id.replace("AS-","A S ")}.`,
+    again:"Okay, please say it again.", status:(s,c)=>`Your ${c} complaint is ${s}.`, nothing:"You have no complaint yet.", detail:"Say the extra detail now.", added:"Added.",
+    yes:["yes","yeah","correct","ok","okay","haan","ha","sahi","avunu","sare"], no:["no","nahi","nope","kadu","vaddu","wrong"] },
+  "hi-IN": { hint:"माइक दबाएं और समस्या बताएं।", listening:"सुन रहा हूँ…", example:"बोलिए: “हमारी गली की स्ट्रीट लाइट एक हफ्ते से बंद है।”",
+    confirm:(s)=>`${s} क्या मैं इसे दर्ज कर दूँ? हाँ या नहीं बोलिए।`, filed:(id)=>`हो गया। आपका शिकायत नंबर ${id.replace("AS-","A S ")} है।`,
+    again:"ठीक है, फिर से बोलिए।", status:(s,c)=>`आपकी ${c} शिकायत की स्थिति: ${s}।`, nothing:"अभी कोई शिकायत दर्ज नहीं है।", detail:"अतिरिक्त जानकारी बोलिए।", added:"जोड़ दिया।",
+    yes:["haan","हाँ","हां","जी","सही","yes","ok","ठीक"], no:["nahi","नहीं","no","गलत"] },
+  "te-IN": { hint:"మైక్ నొక్కి సమస్య చెప్పండి.", listening:"వింటున్నాను…", example:"చెప్పండి: “మా వీధిలో స్ట్రీట్ లైట్ వారం నుంచి వెలగడం లేదు.”",
+    confirm:(s)=>`${s} దీన్ని నమోదు చేయమంటారా? అవును లేదా కాదు అని చెప్పండి.`, filed:(id)=>`పూర్తయింది. మీ ఫిర్యాదు నంబర్ ${id.replace("AS-","A S ")}.`,
+    again:"సరే, మళ్లీ చెప్పండి.", status:(s,c)=>`మీ ${c} ఫిర్యాదు స్థితి: ${s}.`, nothing:"ఇంకా ఫిర్యాదు ఏదీ లేదు.", detail:"అదనపు వివరాలు చెప్పండి.", added:"చేర్చాను.",
+    yes:["అవును","సరే","ఔను","avunu","sare","yes","ok","haan","हाँ","हां"], no:["కాదు","వద్దు","kadu","vaddu","no","नहीं","nahi"] }
+};
+const CAT = {streetlight:"Street light",water:"Water supply",garbage:"Garbage",road:"Road / pothole",drainage:"Drainage",other:"Other"};
+
+let lang = "en-IN", pending = null, lastTid = localStorage.getItem("lastTid"), mode = "complaint", busy = false;
+const $ = (id)=>document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function setLang(l){
+  lang = l;
+  document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.lang===l));
+  document.documentElement.lang = l.slice(0,2);
+  $("hint").textContent = T[l].hint; $("example").textContent = T[l].example;
+}
+document.querySelectorAll(".langs button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+
+function speak(text){
+  return new Promise(res=>{
+    if(!("speechSynthesis" in window)) return res();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.onend = res; u.onerror = res;
+    speechSynthesis.speak(u);
+  });
+}
+function listen(){
+  return new Promise((resolve,reject)=>{
+    if(!SR) return reject(new Error("Speech recognition not supported. Use Chrome, or type below."));
+    const r = new SR(); r.lang = lang; r.interimResults = false; r.maxAlternatives = 1;
+    $("mic").classList.add("live"); $("hint").textContent = T[lang].listening;
+    r.onresult = e=>resolve(e.results[0][0].transcript);
+    r.onerror = e=>reject(new Error(e.error));
+    r.onend = ()=>{ $("mic").classList.remove("live"); };
+    r.start();
+  });
+}
+async function api(path, opts){
+  const r = await fetch(path, opts && {...opts, headers:{"Content-Type":"application/json"}});
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.statusText);
+  return r.json();
+}
+function isYes(t){ t=t.toLowerCase(); return T[lang].yes.some(w=>t.includes(w)); }
+function isNo(t){ t=t.toLowerCase(); return T[lang].no.some(w=>t.includes(w)); }
+
+async function handle(text){
+  if(busy) return; busy = true;
+  try{
+    $("hint").textContent = "…";
+    if(mode==="detail" && lastTid){
+      await api(`/api/complaints/${lastTid}/details`,{method:"POST",body:JSON.stringify({text})});
+      mode="complaint"; $("hint").textContent = T[lang].added; await speak(T[lang].added); return;
+    }
+    const x = await api("/api/extract",{method:"POST",body:JSON.stringify({transcript:text,lang})});
+    if(x.intent==="check_status") return await checkStatus();
+    if(x.intent==="add_details"){ mode="detail"; await speak(T[lang].detail); return; }
+    pending = {...x, language:lang, transcript:text};
+    showSlip(pending, text);
+    const summary = x.summary_local || `${CAT[x.category]||x.category}, ${x.location_text||""}.`;
+    await speak(T[lang].confirm(summary));
+    if(SR){ busy=false; try{ const a = await listen(); if(isYes(a)) return fileIt(); if(isNo(a)) return redo(); }catch(e){} }
+  }catch(e){ $("hint").textContent = e.message; }
+  finally{ busy=false; }
+}
+function showSlip(x, heard){
+  $("result").hidden = true; $("slip").hidden = false;
+  $("heard").textContent = `“${heard}”`;
+  $("f-cat").textContent = CAT[x.category]||x.category;
+  $("f-dept").textContent = x.department;
+  $("f-loc").textContent = x.location_text || "Not said (GPS will be used)";
+  $("f-dur").textContent = x.duration || "Not said";
+  $("f-urg").textContent = x.urgency; $("f-urg").className = x.urgency==="high" ? "urg-high" : "";
+  $("hint").textContent = "";
+}
+function redo(){ pending=null; $("slip").hidden=true; speak(T[lang].again); $("hint").textContent=T[lang].again; }
+function getPos(){
+  return new Promise(res=>{
+    if(!navigator.geolocation) return res({});
+    navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>res({}),{timeout:5000});
+  });
+}
+async function fileIt(){
+  if(!pending) return;
+  const pos = await getPos();
+  const p = pending;
+  const row = await api("/api/complaints",{method:"POST",body:JSON.stringify({
+    category:p.category, department:p.department, location_text:p.location_text, description:p.description,
+    duration:p.duration, urgency:p.urgency, language:p.language, transcript:p.transcript, ...pos })});
+  lastTid = row.tracking_id; localStorage.setItem("lastTid", lastTid);
+  $("slip").hidden = true; $("result").hidden = false;
+  $("tid").textContent = row.tracking_id; $("rstatus").textContent = `Status: ${row.status} · ${row.department}`;
+  const sim = $("similar");
+  if(row.similar_count>0){ sim.hidden=false; sim.textContent = `${row.similar_count} other open report(s) nearby for the same problem. Yours adds weight to the case.`; } else sim.hidden = true;
+  const msg = `Civic complaint ${row.tracking_id}\n${CAT[row.category]||row.category} at ${row.location_text||"(GPS)"}\n${row.description}\nDepartment: ${row.department}`
+    + (row.lat ? `\nMap: https://maps.google.com/?q=${row.lat},${row.lng}` : "");
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  pending = null;
+  await speak(T[lang].filed(row.tracking_id));
+}
+async function checkStatus(){
+  if(!lastTid){ $("hint").textContent=T[lang].nothing; return speak(T[lang].nothing); }
+  const r = await api(`/api/complaints/${lastTid}`);
+  const t = T[lang].status(r.status, CAT[r.category]||r.category);
+  $("hint").textContent = `${r.tracking_id}: ${t}`; await speak(t);
+}
+$("mic").onclick = async ()=>{ try{ handle(await listen()); }catch(e){ $("hint").textContent = e.message; } };
+$("typed").onsubmit = e=>{ e.preventDefault(); const v=$("typedText").value.trim(); if(v){ $("typedText").value=""; handle(v); } };
+$("yes").onclick = fileIt; $("no").onclick = redo;
+$("check").onclick = checkStatus;
+$("more").onclick = async ()=>{ mode="detail"; $("hint").textContent=T[lang].detail; await speak(T[lang].detail); try{ handle(await listen()); }catch(e){} };
+setLang("en-IN");
+</script>
+</body>
+</html>
